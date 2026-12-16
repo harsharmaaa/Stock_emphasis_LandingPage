@@ -69,6 +69,7 @@ export default function LeadModal() {
             buttonText="Submit Enquiry"
             source="modal"
             presetService={selectedService}
+            onSuccess={closeModal}
             formIdPrefix="modal"
           />
 

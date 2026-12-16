@@ -12,6 +12,13 @@ interface ModalContextType {
 
 const ModalContext = createContext<ModalContextType | undefined>(undefined);
 
+// In-memory flag (survives client-side navigation back from /thank-you, resets on every fresh visit or full page refresh).
+let suppressAutoOpenOnClientReturn = false;
+
+export function suppressNextModalAutoOpen() {
+  suppressAutoOpenOnClientReturn = true;
+}
+
 export function ModalProvider({ children }: { children: React.ReactNode }) {
   const [isOpen, setIsOpen] = useState(false);
   const [selectedService, setSelectedService] = useState("");
@@ -30,6 +37,14 @@ export function ModalProvider({ children }: { children: React.ReactNode }) {
   // Requirement: Automatically open 1.5 seconds after every fresh website visit and every full page refresh.
   // Do not use cookies, localStorage or sessionStorage to suppress it.
   useEffect(() => {
+    if (suppressAutoOpenOnClientReturn) {
+      // Delay reset past the Strict Mode double-mount so dev mode doesn't re-trigger the timer.
+      const resetTimer = setTimeout(() => {
+        suppressAutoOpenOnClientReturn = false;
+      }, 2000);
+      return () => clearTimeout(resetTimer);
+    }
+
     const timer = setTimeout(() => {
       setIsOpen(true);
     }, 1500);

@@ -1,7 +1,9 @@
 "use client";
 
 import React, { useState, useRef, useEffect } from "react";
+import { useRouter } from "next/navigation";
 import { Loader2, CheckCircle2, AlertCircle, ShieldCheck, ArrowRight } from "lucide-react";
+import { suppressNextModalAutoOpen } from "../context/ModalContext";
 
 declare global {
   interface Window {
@@ -74,6 +76,7 @@ export default function LeadForm({
   formIdPrefix = "hero",
   isQuick = false,
 }: LeadFormProps) {
+  const router = useRouter();
   const effectiveButtonText = buttonText || (isQuick ? "Get Intraday Calls" : "Submit Enquiry");
   const [name, setName] = useState("");
   const [mobile, setMobile] = useState("");
@@ -223,9 +226,11 @@ export default function LeadForm({
             `Thank you for your enquiry! Our team will contact you shortly on +91 ${cleanMobile}.`
         );
         setSubmitSuccess(true);
+        suppressNextModalAutoOpen();
         if (onSuccess) {
           onSuccess();
         }
+        router.push(source === "modal" ? "/thank-you-popup" : "/thank-you");
       } else {
         setServerError(
           data.message || "Failed to submit enquiry. Please try again or check connection."
